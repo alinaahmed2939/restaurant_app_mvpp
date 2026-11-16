@@ -1,6 +1,7 @@
 // src/screens/MenuScreen.js
+// The menu now comes from the SERVER (GET /api/menu) through the useApi hook.
 
-import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   View,
   Text,
@@ -9,73 +10,67 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   RefreshControl,
-  Alert,
   TextInput,
 } from "react-native";
-import { categories, fetchMenuItems } from "../data/menu";
+import useApi from "../hooks/useApi";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 import { useTheme } from "../context/ThemeContext";
+import { confirmAction } from "../utils/notify";
 
 const SEARCH_DEBOUNCE_MS = 400;
 const SCROLL_TOP_THRESHOLD = 300;
+const CATEGORIES = [
+  { id: "all", name: "All" },
+  { id: "Starters", name: "Starters" },
+  { id: "Mains", name: "Mains" },
+  { id: "Desserts", name: "Desserts" },
+  { id: "Drinks", name: "Drinks" },
+];
 
-export default function MenuScreen() {
+export default function MenuScreen({ navigation }) {
   const { currentUser, logout } = useAuth();
+  const { count, addItem, clearCart } = useCart();
   const { colors, isDark, toggleTheme } = useTheme();
   const styles = useMemo(() => getStyles(colors), [colors]);
 
-  const [menuItems, setMenuItems] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [error, setError] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  // Menu from the server: data, loading, error, refetch
+  const { data, loading, error, refetch } = useApi("/api/menu");
+  const menuItems = data || [];
 
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [toast, setToast] = useState("");
 
   const debounceTimer = useRef(null);
+  const toastTimer = useRef(null);
   const searchInputRef = useRef(null);
   const listRef = useRef(null);
-  const scrollOffsetRef = useRef(0);
-
-  const loadMenu = useCallback(async (isRefresh = false) => {
-    if (isRefresh) {
-      setIsRefreshing(true);
-    } else {
-      setIsLoading(true);
-    }
-    setError(null);
-
-    try {
-      const data = await fetchMenuItems();
-      setMenuItems(data);
-    } catch (e) {
-      setError("Could not load the menu. Please check your connection and try again.");
-    } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadMenu(false);
-  }, [loadMenu]);
 
   useEffect(() => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = setTimeout(() => {
       setSearchQuery(searchInput.trim().toLowerCase());
     }, SEARCH_DEBOUNCE_MS);
-
     return () => clearTimeout(debounceTimer.current);
   }, [searchInput]);
 
-  const handleRetry = () => loadMenu(false);
-  const handlePullToRefresh = () => loadMenu(true);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  const handlePullToRefresh = async () => {
+    setIsRefreshing(true);
+    await refetch(true);
+    setIsRefreshing(false);
+  };
 
   const handleAddToCart = (item) => {
-    Alert.alert("Added", `${item.name} added to cart.`);
+    addItem(item);
+    setToast(`${item.name} added to cart`);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 1500);
   };
 
   const handleClearSearch = () => {
@@ -86,7 +81,6 @@ export default function MenuScreen() {
 
   const handleScroll = (e) => {
     const y = e.nativeEvent.contentOffset.y;
-    scrollOffsetRef.current = y;
     const shouldShow = y > SCROLL_TOP_THRESHOLD;
     setShowScrollTop((prev) => (prev === shouldShow ? prev : shouldShow));
   };
@@ -96,10 +90,11 @@ export default function MenuScreen() {
   };
 
   const handleLogout = () => {
-    Alert.alert("Log out?", "You'll need to sign in again.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Log out", style: "destructive", onPress: logout },
-    ]);
+    confirmAction("Log out?", "You'll need to sign in again.", async () => {
+      clearCart();
+      await logout();
+      navigation.reset({ index: 0, routes: [{ name: "Login" }] });
+    });
   };
 
   const visibleItems = menuItems
@@ -108,7 +103,7 @@ export default function MenuScreen() {
       (item) =>
         searchQuery === "" ||
         item.name.toLowerCase().includes(searchQuery) ||
-        item.description.toLowerCase().includes(searchQuery)
+        (item.description || "").toLowerCase().includes(searchQuery)
     );
 
   const renderCategoryChip = (id, label) => {
@@ -142,7 +137,7 @@ export default function MenuScreen() {
           {item.description}
         </Text>
         <View style={styles.cardFooterRow}>
-          <Text style={styles.itemPrice}>${item.price.toFixed(2)}</Text>
+          <Text style={styles.itemPrice}>${Number(item.price).toFixed(2)}</Text>
           <TouchableOpacity
             style={[styles.addButton, !item.isAvailable && styles.addButtonDisabled]}
             disabled={!item.isAvailable}
@@ -157,7 +152,7 @@ export default function MenuScreen() {
     </View>
   );
 
-  if (isLoading) {
+  if (loading) {
     return (
       <View style={styles.centerScreen}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -171,7 +166,7 @@ export default function MenuScreen() {
       <View style={styles.centerScreen}>
         <Text style={styles.errorEmoji}>⚠️</Text>
         <Text style={styles.errorText}>{error}</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={handleRetry}>
+        <TouchableOpacity style={styles.retryButton} onPress={() => refetch(false)}>
           <Text style={styles.retryButtonText}>Retry</Text>
         </TouchableOpacity>
       </View>
@@ -190,6 +185,18 @@ export default function MenuScreen() {
             <Text style={styles.logoutText}>Logout</Text>
           </TouchableOpacity>
         </View>
+      </View>
+
+      <View style={styles.navRow}>
+        <TouchableOpacity style={styles.navButton} onPress={() => navigation.navigate("Cart")}>
+          <Text style={styles.navButtonText}>🛒 Cart ({count})</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.navButton} onPress={() => navigation.navigate("Orders")}>
+          <Text style={styles.navButtonText}>📦 My Orders</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.navButton} onPress={() => navigation.navigate("Reservations")}>
+          <Text style={styles.navButtonText}>🪑 Reservations</Text>
+        </TouchableOpacity>
       </View>
 
       <Text style={styles.header}>Our Menu</Text>
@@ -216,7 +223,7 @@ export default function MenuScreen() {
         showsHorizontalScrollIndicator={false}
         style={styles.chipRow}
         contentContainerStyle={styles.chipRowContent}
-        data={[{ id: "all", name: "All" }, ...categories]}
+        data={CATEGORIES}
         keyExtractor={(c) => c.id}
         renderItem={({ item }) => renderCategoryChip(item.id, item.name)}
       />
@@ -224,7 +231,7 @@ export default function MenuScreen() {
       <FlatList
         ref={listRef}
         data={visibleItems}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => String(item.id)}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
         onScroll={handleScroll}
@@ -240,6 +247,12 @@ export default function MenuScreen() {
           </View>
         }
       />
+
+      {toast !== "" && (
+        <View style={styles.toast}>
+          <Text style={styles.toastText}>{toast}</Text>
+        </View>
+      )}
 
       {showScrollTop && (
         <TouchableOpacity style={styles.scrollTopButton} onPress={handleScrollToTop}>
@@ -273,6 +286,18 @@ function getStyles(colors) {
     iconButton: { paddingVertical: 4, paddingHorizontal: 6 },
     iconButtonText: { fontSize: 16 },
     logoutText: { color: colors.primary, fontWeight: "700", fontSize: 13 },
+
+    navRow: { flexDirection: "row", paddingHorizontal: 16, paddingTop: 10, gap: 8 },
+    navButton: {
+      flex: 1,
+      backgroundColor: colors.card,
+      borderRadius: 8,
+      paddingVertical: 8,
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.primary,
+    },
+    navButtonText: { color: colors.primary, fontWeight: "700", fontSize: 12 },
 
     header: { fontSize: 24, fontWeight: "700", padding: 16, paddingBottom: 8, color: colors.text },
 
@@ -316,10 +341,22 @@ function getStyles(colors) {
     addButtonDisabled: { backgroundColor: "#bbb" },
     addButtonText: { color: "#fff", fontWeight: "600", fontSize: 12 },
 
+    toast: {
+      position: "absolute",
+      left: 24,
+      right: 24,
+      bottom: 24,
+      backgroundColor: "#333",
+      borderRadius: 10,
+      paddingVertical: 10,
+      alignItems: "center",
+    },
+    toastText: { color: "#fff", fontWeight: "600" },
+
     scrollTopButton: {
       position: "absolute",
       right: 16,
-      bottom: 20,
+      bottom: 70,
       backgroundColor: colors.primary,
       paddingHorizontal: 14,
       paddingVertical: 10,
