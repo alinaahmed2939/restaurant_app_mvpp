@@ -56,7 +56,7 @@ exports.register = async (req, res) => {
 
     res.status(201).json({ token: makeToken(user), user: publicUser(user) });
   } catch (err) {
-    if (err.message && err.message.includes("ORA-00001")) {
+    if (err.code === "23505") {
       return res.status(409).json({ message: "Email already registered" });
     }
     res.status(500).json({ message: err.message });

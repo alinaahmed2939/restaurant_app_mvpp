@@ -110,7 +110,7 @@ export default function OrdersScreen({ navigation }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, paddingTop: 24, backgroundColor: COLORS.card },
-  back: { color: COLORS.primary, fontWeight: "700", width: 60 },
+  back: { color: COLORS.primaryText, fontWeight: "700", width: 60 },
   title: { fontSize: 18, fontWeight: "700", color: COLORS.text },
   live: { textAlign: "center", color: COLORS.sub, fontSize: 12, paddingVertical: 8 },
   center: { flex: 1, justifyContent: "center", alignItems: "center" },
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   badgeText: { color: "#fff", fontWeight: "700", fontSize: 12 },
   sub: { color: COLORS.sub, marginBottom: 6 },
   line: { color: COLORS.text, marginBottom: 2 },
-  total: { marginTop: 6, fontWeight: "700", color: COLORS.primary },
-  error: { color: COLORS.primary, textAlign: "center", marginBottom: 8 },
+  total: { marginTop: 6, fontWeight: "700", color: COLORS.primaryText },
+  error: { color: "#c0392b", textAlign: "center", marginBottom: 8 },
   empty: { textAlign: "center", color: COLORS.sub, marginTop: 40 },
 });

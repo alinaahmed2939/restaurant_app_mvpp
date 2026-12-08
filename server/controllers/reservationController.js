@@ -1,7 +1,6 @@
 // server/controllers/reservationController.js
 // A2 Question 7 - table reservations. All database code for reservations lives here.
 
-const oracledb = require("oracledb");
 const { execute } = require("../config/db");
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;     // HH:MM
@@ -104,7 +103,7 @@ async function createReservation(req, res) {
     const ins = await execute(
       `INSERT INTO reservations (customer_id, table_id, reservation_date, time_slot, party_size, contact_phone)
        VALUES (:cid, :tid, TO_DATE(:rdate, 'YYYY-MM-DD'), :slot, :party, :phone)
-       RETURNING id INTO :newid`,
+       RETURNING id`,
       {
         cid: req.user.id,
         tid: tableId,
@@ -112,11 +111,9 @@ async function createReservation(req, res) {
         slot: timeSlot,
         party: partySize,
         phone,
-        newid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
       }
     );
-    const out = ins.outBinds.newid;
-    const newId = Array.isArray(out) ? out[0] : out;
+    const newId = ins.rows[0].ID;
 
     const [reservation] = await loadReservations("WHERE r.id = :1", [newId]);
     res.status(201).json(reservation);

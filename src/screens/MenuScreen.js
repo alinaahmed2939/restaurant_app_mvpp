@@ -271,7 +271,7 @@ function getStyles(colors) {
     errorEmoji: { fontSize: 36, marginBottom: 8 },
     errorText: { textAlign: "center", color: colors.subtext, marginBottom: 16 },
     retryButton: { backgroundColor: colors.primary, paddingHorizontal: 24, paddingVertical: 10, borderRadius: 8 },
-    retryButtonText: { color: "#fff", fontWeight: "700" },
+    retryButtonText: { color: "#2B1D00", fontWeight: "700" },
     emptyText: { color: colors.subtext, marginTop: 40, textAlign: "center", paddingHorizontal: 24 },
 
     topBar: {
@@ -285,7 +285,7 @@ function getStyles(colors) {
     topBarActions: { flexDirection: "row", alignItems: "center", gap: 12 },
     iconButton: { paddingVertical: 4, paddingHorizontal: 6 },
     iconButtonText: { fontSize: 16 },
-    logoutText: { color: colors.primary, fontWeight: "700", fontSize: 13 },
+    logoutText: { color: colors.primaryText, fontWeight: "700", fontSize: 13 },
 
     navRow: { flexDirection: "row", paddingHorizontal: 16, paddingTop: 10, gap: 8 },
     navButton: {
@@ -297,7 +297,7 @@ function getStyles(colors) {
       borderWidth: 1,
       borderColor: colors.primary,
     },
-    navButtonText: { color: colors.primary, fontWeight: "700", fontSize: 12 },
+    navButtonText: { color: colors.primaryText, fontWeight: "700", fontSize: 12 },
 
     header: { fontSize: 24, fontWeight: "700", padding: 16, paddingBottom: 8, color: colors.text },
 
@@ -323,7 +323,7 @@ function getStyles(colors) {
     chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.card, marginRight: 8 },
     chipActive: { backgroundColor: colors.primary },
     chipText: { color: colors.subtext, fontWeight: "600" },
-    chipTextActive: { color: "#fff" },
+    chipTextActive: { color: "#2B1D00" },
     listContent: { padding: 16, paddingTop: 8 },
     card: { flexDirection: "row", backgroundColor: colors.card, borderRadius: 12, marginBottom: 12, padding: 10, elevation: 1, shadowColor: "#000", shadowOpacity: 0.05, shadowRadius: 3 },
     cardUnavailable: { opacity: 0.5 },
@@ -336,10 +336,10 @@ function getStyles(colors) {
     specialBadgeText: { fontSize: 10, fontWeight: "700", color: "#5a4600" },
     itemDescription: { color: colors.subtext, fontSize: 13, marginTop: 2, marginBottom: 8 },
     cardFooterRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-    itemPrice: { fontSize: 16, fontWeight: "700", color: colors.primary },
+    itemPrice: { fontSize: 16, fontWeight: "700", color: colors.primaryText },
     addButton: { backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
     addButtonDisabled: { backgroundColor: "#bbb" },
-    addButtonText: { color: "#fff", fontWeight: "600", fontSize: 12 },
+    addButtonText: { color: "#2B1D00", fontWeight: "600", fontSize: 12 },
 
     toast: {
       position: "absolute",
@@ -366,6 +366,6 @@ function getStyles(colors) {
       shadowOpacity: 0.2,
       shadowRadius: 4,
     },
-    scrollTopText: { color: "#fff", fontWeight: "700", fontSize: 13 },
+    scrollTopText: { color: "#2B1D00", fontWeight: "700", fontSize: 13 },
   });
 }

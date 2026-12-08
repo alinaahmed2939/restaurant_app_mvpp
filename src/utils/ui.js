@@ -2,8 +2,11 @@
 // Colours and small helpers shared by the new screens.
 
 export const COLORS = {
-  primary: "#c0392b",
-  bg: "#f6f6f6",
+  primary: "#FFC107",      // Brew & Bites yellow (buttons, chips)
+  primaryText: "#9A6B00", // darker yellow for text on white
+  onPrimary: "#2B1D00", // text on yellow buttons
+  error: "#c0392b",
+  bg: "#FFFDF5",
   card: "#ffffff",
   text: "#222222",
   sub: "#777777",

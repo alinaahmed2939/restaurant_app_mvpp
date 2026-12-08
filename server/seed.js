@@ -1,11 +1,11 @@
-const bcrypt = require("bcryptjs");
 // server/seed.js
-// Empties the database and fills it with the data from A1.
-// Run it with:  npm run seed
+// Fills the database with the data from A1.
+// The server runs seedIfEmpty() by itself the first time, so you never have to.
+// "npm run seed" deletes everything and loads the demo data again.
 
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 const bcrypt = require("bcryptjs");
-const { connectDB, execute, closeDB } = require("./config/db");
+const { execute, closeDB } = require("./config/db");
 const { createTables } = require("./createTables");
 
 const users = [
@@ -44,12 +44,7 @@ const diningTables = [
   ["Private Dining", 12],
 ];
 
-async function seed() {
-  await connectDB();
-
-  // Empty everything: drop the old tables and create them fresh.
-  await createTables();
-
+async function loadDemoData() {
   for (const u of users) {
     // Never store a plain password: hash it first (10 = how strong the hash is).
     const hashed = await bcrypt.hash(u.password, 10);
@@ -70,6 +65,22 @@ async function seed() {
   for (const t of diningTables) {
     await execute("INSERT INTO dining_tables (name, seats) VALUES (:1, :2)", t);
   }
+}
+
+// Used by the server: creates missing tables, and loads demo data only if there are no users yet.
+async function seedIfEmpty() {
+  await createTables();
+  const result = await execute("SELECT COUNT(*) AS TOTAL FROM users");
+  if (result.rows[0].TOTAL === 0) {
+    await loadDemoData();
+    console.log("Demo data loaded.");
+  }
+}
+
+// "npm run seed": delete everything and load the demo data again.
+async function seed() {
+  await createTables({ reset: true });
+  await loadDemoData();
 
   // Count the rows so you can see it worked
   for (const table of ["users", "menu_items", "dining_tables"]) {
@@ -81,8 +92,12 @@ async function seed() {
   console.log("Seeding finished.");
 }
 
-seed().catch(async (err) => {
-  console.error("Seeding failed:", err.message);
-  await closeDB();
-  process.exit(1);
-});
+module.exports = { seedIfEmpty };
+
+if (require.main === module) {
+  seed().catch(async (err) => {
+    console.error("Seeding failed:", err.message);
+    await closeDB();
+    process.exit(1);
+  });
+}

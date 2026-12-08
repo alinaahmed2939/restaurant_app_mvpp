@@ -143,7 +143,7 @@ export default function ReservationsScreen({ navigation }) {
         <TextInput style={styles.input} value={phone} onChangeText={setPhone} placeholder="03001234567" keyboardType="phone-pad" maxLength={15} />
 
         <TouchableOpacity style={[styles.btn, isSaving && styles.btnDisabled]} disabled={isSaving} onPress={submit}>
-          {isSaving ? <ActivityIndicator color="#fff" /> : <Text style={styles.btnText}>Book Table</Text>}
+          {isSaving ? <ActivityIndicator color="#2B1D00" /> : <Text style={styles.btnText}>Book Table</Text>}
         </TouchableOpacity>
 
         <Text style={[styles.sectionTitle, { marginTop: 28 }]}>My reservations</Text>
@@ -174,7 +174,7 @@ export default function ReservationsScreen({ navigation }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, paddingTop: 24, backgroundColor: COLORS.card },
-  back: { color: COLORS.primary, fontWeight: "700", width: 60 },
+  back: { color: COLORS.primaryText, fontWeight: "700", width: 60 },
   title: { fontSize: 18, fontWeight: "700", color: COLORS.text },
   content: { padding: 16, paddingBottom: 40 },
   sectionTitle: { fontSize: 16, fontWeight: "700", color: COLORS.text, marginBottom: 8 },
@@ -184,11 +184,11 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border },
   chipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
   chipText: { color: COLORS.text, fontWeight: "600", fontSize: 12 },
-  chipTextActive: { color: "#fff" },
+  chipTextActive: { color: "#2B1D00" },
   btn: { backgroundColor: COLORS.primary, borderRadius: 8, paddingVertical: 14, alignItems: "center", marginTop: 18 },
   btnDisabled: { opacity: 0.6 },
-  btnText: { color: "#fff", fontWeight: "700", fontSize: 16 },
-  error: { color: COLORS.primary, marginBottom: 6 },
+  btnText: { color: "#2B1D00", fontWeight: "700", fontSize: 16 },
+  error: { color: "#c0392b", marginBottom: 6 },
   empty: { color: COLORS.sub, textAlign: "center", marginTop: 10 },
   card: { backgroundColor: COLORS.card, borderRadius: 10, padding: 12, marginBottom: 8 },
   cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },

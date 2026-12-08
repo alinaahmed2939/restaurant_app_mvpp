@@ -1,41 +1,37 @@
 // server/createTables.js
-// Creates all tables from the model files.
-// WARNING: it first DROPS the old tables, so any existing data is deleted.
-// Run it with:  npm run create-tables
+// Creates all tables from the model files (PostgreSQL).
+//   createTables()               -> creates only the tables that are missing (safe)
+//   createTables({ reset: true }) -> DROPS the old tables first, so all data is deleted
+// Run it with:  npm run create-tables   (this one resets)
 
-require("dotenv").config();
-const { connectDB, execute, closeDB } = require("./config/db");
+require("dotenv").config({ quiet: true });
+const { execute, closeDB } = require("./config/db");
 const models = require("./models");
 
-async function createTables() {
-  // 1. Drop old tables (the ones that depend on others go first).
-  const allTables = models.flatMap((m) => m.tables).reverse();
-  for (const table of allTables) {
-    try {
-      await execute(`DROP TABLE ${table} CASCADE CONSTRAINTS PURGE`);
+async function createTables({ reset = false } = {}) {
+  if (reset) {
+    // Drop old tables (the ones that depend on others go first).
+    const allTables = models.flatMap((m) => m.tables).reverse();
+    for (const table of allTables) {
+      await execute(`DROP TABLE IF EXISTS ${table} CASCADE`);
       console.log("Dropped old table:", table);
-    } catch (err) {
-      // ORA-00942 just means "that table does not exist yet", which is fine.
-      if (!err.message.includes("ORA-00942")) throw err;
     }
   }
 
-  // 2. Create the tables (and triggers) from every model file.
+  // Create the tables (and triggers) from every model file.
   for (const model of models) {
     for (const sql of model.statements) {
       await execute(sql);
     }
-    console.log("Created:", model.tables.join(", "));
   }
 }
 
 module.exports = { createTables };
 
-// Runs only when you type "npm run create-tables" (not when seed.js imports it).
+// Runs only when you type "npm run create-tables" (not when another file imports it).
 if (require.main === module) {
   (async () => {
-    await connectDB();
-    await createTables();
+    await createTables({ reset: true });
     await closeDB();
     console.log("All tables are ready.");
   })().catch(async (err) => {

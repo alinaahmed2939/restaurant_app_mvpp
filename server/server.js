@@ -1,12 +1,12 @@
 // server/server.js
 // A2 Question 2 - Express server setup
-// A2 Question 3 - connects to Oracle before listening
+// Now uses PostgreSQL (Neon) and runs on Vercel, so it works without the laptop.
 // A2 Question 4 - menu routes
 
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 const express = require("express");
 const cors = require("cors");
-const { connectDB } = require("./config/db");
+const { seedIfEmpty } = require("./seed");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -14,6 +14,19 @@ const PORT = process.env.PORT || 5000;
 // Middleware: must come BEFORE the routes.
 app.use(cors());          // lets the app talk to this server
 app.use(express.json());  // lets us read JSON sent in req.body
+
+// Make sure the tables (and demo data) exist before the first request is handled.
+let dbReady = null;
+app.use(async (req, res, next) => {
+  if (!dbReady) dbReady = seedIfEmpty().catch((err) => { dbReady = null; throw err; });
+  try {
+    await dbReady;
+    next();
+  } catch (err) {
+    console.error("Database setup failed:", err.message);
+    res.status(503).json({ message: "The database is not ready. Please try again in a moment." });
+  }
+});
 
 // Health check route
 app.get("/api/health", (req, res) => {
@@ -42,10 +55,12 @@ app.use((err, req, res, next) => {
   res.status(status).json({ message });
 });
 
-// Connect to the database first. Only start listening if it worked.
+// On Vercel the app is exported. On a laptop, "npm start" runs app.listen.
 // "0.0.0.0" lets other devices on the Wi-Fi (your phone) reach the server.
-connectDB().then(() => {
+if (require.main === module) {
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
   });
-});
+}
+
+module.exports = app;

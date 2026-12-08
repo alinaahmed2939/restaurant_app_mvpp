@@ -156,7 +156,7 @@ export default function CartScreen({ navigation }) {
           disabled={isPlacing || items.length === 0}
           onPress={placeOrder}
         >
-          {isPlacing ? <ActivityIndicator color="#fff" /> : <Text style={styles.placeBtnText}>Place Order</Text>}
+          {isPlacing ? <ActivityIndicator color="#2B1D00" /> : <Text style={styles.placeBtnText}>Place Order</Text>}
         </TouchableOpacity>
       </ScrollView>
     </View>
@@ -166,7 +166,7 @@ export default function CartScreen({ navigation }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.bg },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 16, paddingTop: 24, backgroundColor: COLORS.card },
-  back: { color: COLORS.primary, fontWeight: "700", width: 60 },
+  back: { color: COLORS.primaryText, fontWeight: "700", width: 60 },
   title: { fontSize: 18, fontWeight: "700", color: COLORS.text },
   content: { padding: 16, paddingBottom: 40 },
   empty: { textAlign: "center", color: COLORS.sub, marginVertical: 30 },
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   sub: { color: COLORS.sub, fontSize: 12 },
   qtyBox: { flexDirection: "row", alignItems: "center", marginRight: 10 },
   qtyBtn: { width: 28, height: 28, borderRadius: 14, backgroundColor: COLORS.primary, alignItems: "center", justifyContent: "center" },
-  qtyBtnText: { color: "#fff", fontWeight: "700", fontSize: 16 },
+  qtyBtnText: { color: "#2B1D00", fontWeight: "700", fontSize: 16 },
   qty: { marginHorizontal: 10, fontWeight: "700", color: COLORS.text },
   remove: { color: COLORS.sub, fontSize: 16, paddingHorizontal: 4 },
   sectionTitle: { marginTop: 16, marginBottom: 6, fontWeight: "700", color: COLORS.text },
@@ -184,18 +184,18 @@ const styles = StyleSheet.create({
   toggle: { flex: 1, paddingVertical: 10, alignItems: "center", backgroundColor: "#f4f4f4" },
   toggleActive: { backgroundColor: COLORS.primary },
   toggleText: { fontWeight: "600", color: "#555" },
-  toggleTextActive: { color: "#fff" },
+  toggleTextActive: { color: "#2B1D00" },
   chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 18, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.border },
   chipActive: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
   chipText: { color: COLORS.text, fontWeight: "600", fontSize: 12 },
-  chipTextActive: { color: "#fff" },
+  chipTextActive: { color: "#2B1D00" },
   input: { borderWidth: 1, borderColor: COLORS.border, borderRadius: 8, backgroundColor: COLORS.card, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
-  errorText: { color: COLORS.primary, marginBottom: 6 },
+  errorText: { color: "#c0392b", marginBottom: 6 },
   totalRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 20, marginBottom: 4 },
   totalLabel: { fontSize: 16, fontWeight: "700", color: COLORS.text },
-  totalValue: { fontSize: 18, fontWeight: "700", color: COLORS.primary },
+  totalValue: { fontSize: 18, fontWeight: "700", color: COLORS.primaryText },
   placeBtn: { backgroundColor: COLORS.primary, borderRadius: 8, paddingVertical: 14, alignItems: "center", marginTop: 16 },
   placeBtnDisabled: { opacity: 0.5 },
-  placeBtnText: { color: "#fff", fontWeight: "700", fontSize: 16 },
+  placeBtnText: { color: "#2B1D00", fontWeight: "700", fontSize: 16 },
 });

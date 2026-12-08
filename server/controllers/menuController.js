@@ -1,7 +1,6 @@
 // server/controllers/menuController.js
 // All the database code for the menu lives here.
 
-const oracledb = require("oracledb");
 const { execute } = require("../config/db");
 
 const CATEGORIES = ["Starters", "Mains", "Desserts", "Drinks"];
@@ -112,9 +111,9 @@ async function getMenu(req, res) {
       conditions.push(`LOWER(category) = :${binds.length}`);
     }
     if (search) {
-      // INSTR finds the text anywhere in the name; LOWER makes it not case sensitive.
+      // STRPOS finds the text anywhere in the name; LOWER makes it not case sensitive.
       binds.push(search);
-      conditions.push(`INSTR(LOWER(name), :${binds.length}) > 0`);
+      conditions.push(`STRPOS(LOWER(name), :${binds.length}) > 0`);
     }
 
     let sql = `SELECT ${COLUMNS} FROM menu_items`;
@@ -152,7 +151,7 @@ async function createMenuItem(req, res) {
     const result = await execute(
       `INSERT INTO menu_items (name, description, price, category, image, is_special, is_available)
        VALUES (:p_name, :p_description, :p_price, :p_category, :p_image, :p_special, :p_available)
-       RETURNING id INTO :p_newid`,
+       RETURNING id`,
       {
         p_name: data.name,
         p_description: data.description ?? null,
@@ -161,13 +160,11 @@ async function createMenuItem(req, res) {
         p_image: data.image ?? null,
         p_special: data.is_special ?? 0,
         p_available: data.is_available ?? 1,
-        p_newid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
       }
     );
 
-    // RETURNING gives back the id Oracle just created for the new row.
-    const out = result.outBinds.p_newid;
-    const newId = Array.isArray(out) ? out[0] : out;
+    // RETURNING gives back the id the database just created for the new row.
+    const newId = result.rows[0].ID;
 
     res.status(201).json(await findItem(newId));
   } catch (err) {
@@ -220,8 +217,8 @@ async function deleteMenuItem(req, res) {
     await execute("DELETE FROM menu_items WHERE id = :1", [id]);
     res.status(200).json({ message: "Menu item deleted" });
   } catch (err) {
-    // ORA-02292: this item is used by an order, so the database refuses to delete it.
-    if (err.errorNum === 2292) {
+    // Error 23503: this item is used by an order, so the database refuses to delete it.
+    if (err.code === "23503") {
       return res.status(409).json({
         message: "This item is part of existing orders and cannot be deleted. Mark it unavailable instead.",
       });

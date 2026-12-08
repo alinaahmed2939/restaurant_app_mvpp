@@ -3,13 +3,13 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from "react";
 
 const lightColors = {
-  mode: "light", background: "#fafafa", card: "#ffffff", text: "#222222",
-  subtext: "#666666", primary: "#c0392b", border: "#dddddd",
+  mode: "light", background: "#FFFDF5", card: "#ffffff", text: "#222222",
+  subtext: "#666666", primary: "#FFC107", primaryText: "#9A6B00", onPrimary: "#2B1D00", border: "#dddddd",
 };
 
 const darkColors = {
   mode: "dark", background: "#121212", card: "#1e1e1e", text: "#f0f0f0",
-  subtext: "#aaaaaa", primary: "#e74c3c", border: "#333333",
+  subtext: "#aaaaaa", primary: "#FFC107", primaryText: "#FFD54F", onPrimary: "#2B1D00", border: "#333333",
 };
 
 const ThemeContext = createContext(null);

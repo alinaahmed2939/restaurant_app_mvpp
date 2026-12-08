@@ -1,7 +1,6 @@
 // server/controllers/orderController.js
 // A2 Question 7 - orders. All database code for orders lives here.
 
-const oracledb = require("oracledb");
 const { execute, getConnection } = require("../config/db");
 
 const ORDER_TYPES = ["Dine-in", "Takeaway"];
@@ -158,19 +157,17 @@ async function createOrder(req, res) {
     const ins = await connection.execute(
       `INSERT INTO orders (customer_id, order_type, table_id, pickup_time, total)
        VALUES (:cid, :otype, :tid, :ptime, :total)
-       RETURNING id INTO :newid`,
+       RETURNING id`,
       {
         cid: req.user.id,
         otype: orderType,
         tid: tableValue,
         ptime: pickupValue,
         total,
-        newid: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
       },
       { autoCommit: false }
     );
-    const out = ins.outBinds.newid;
-    const orderId = Array.isArray(out) ? out[0] : out;
+    const orderId = ins.rows[0].ID;
 
     for (const id of ids) {
       const w = wanted.get(id);

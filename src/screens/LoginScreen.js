@@ -142,7 +142,8 @@ export default function LoginScreen({ navigation }) {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>Restaurant App</Text>
+        <Text style={styles.title}>Brew & Bites</Text>
+        <Text style={styles.tagline}>Restaurant App</Text>
 
         <View style={styles.tabRow}>
           <TouchableOpacity
@@ -249,7 +250,7 @@ export default function LoginScreen({ navigation }) {
           disabled={isSubmitting}
         >
           {isSubmitting ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color="#2B1D00" />
           ) : (
             <Text style={styles.submitText}>{isSignup ? "Create Account" : "Log In"}</Text>
           )}
@@ -267,22 +268,23 @@ export default function LoginScreen({ navigation }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   container: { flexGrow: 1, padding: 24, justifyContent: "center", backgroundColor: "#fff" },
-  title: { fontSize: 28, fontWeight: "700", textAlign: "center", marginBottom: 24 },
+  title: { fontSize: 30, fontWeight: "800", textAlign: "center", color: "#9A6B00" },
+  tagline: { fontSize: 14, textAlign: "center", color: "#777", marginTop: 2, marginBottom: 24 },
   tabRow: { flexDirection: "row", marginBottom: 16, borderRadius: 8, overflow: "hidden", borderWidth: 1, borderColor: "#ddd" },
   tabButton: { flex: 1, paddingVertical: 10, alignItems: "center", backgroundColor: "#f4f4f4" },
-  tabButtonActive: { backgroundColor: "#c0392b" },
+  tabButtonActive: { backgroundColor: "#FFC107" },
   tabText: { fontWeight: "600", color: "#555" },
-  tabTextActive: { color: "#fff" },
+  tabTextActive: { color: "#2B1D00" },
   field: { marginBottom: 14 },
   label: { marginBottom: 6, fontWeight: "600", color: "#333" },
   input: { borderWidth: 1, borderColor: "#ccc", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
   inputError: { borderColor: "#c0392b" },
   passwordRow: { flexDirection: "row", alignItems: "center" },
   passwordInput: { flex: 1 },
-  toggleText: { marginLeft: 10, color: "#c0392b", fontWeight: "600" },
+  toggleText: { marginLeft: 10, color: "#9A6B00", fontWeight: "600" },
   errorText: { color: "#c0392b", marginTop: 4, fontSize: 13 },
-  submitButton: { backgroundColor: "#c0392b", borderRadius: 8, paddingVertical: 14, alignItems: "center", marginTop: 8 },
+  submitButton: { backgroundColor: "#FFC107", borderRadius: 8, paddingVertical: 14, alignItems: "center", marginTop: 8 },
   submitButtonDisabled: { opacity: 0.6 },
-  submitText: { color: "#fff", fontWeight: "700", fontSize: 16 },
+  submitText: { color: "#2B1D00", fontWeight: "700", fontSize: 16 },
   hint: { marginTop: 20, textAlign: "center", color: "#888", fontSize: 12 },
 });

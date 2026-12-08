@@ -23,7 +23,7 @@ function RootNavigator() {
   if (isRestoring) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#c0392b" />
+        <ActivityIndicator size="large" color="#FFC107" />
       </View>
     );
   }
