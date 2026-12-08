@@ -4,7 +4,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // Public address of the server (ngrok tunnel to the laptop). No port number needed.
-export const BASE_URL = "https://yonder-septum-dimly.ngrok-free.dev";
+export const BASE_URL = "https://restaurant-app-mvpp.vercel.app";
 
 // Sends a request to the server and returns the JSON answer.
 // Adds the JSON header and the token (if the user is logged in).
